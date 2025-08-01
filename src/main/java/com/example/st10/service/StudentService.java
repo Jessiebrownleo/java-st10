@@ -1,6 +1,7 @@
 package com.example.st10.service;
 
 import com.example.st10.dto.StudentDTO;
+import com.example.st10.exception.ResourceNotFoundException;
 import com.example.st10.model.Student;
 import com.example.st10.repository.StudentRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,8 @@ public class StudentService {
         return  studentRepository.findAll();
     }
     public Student getStudent(Long id) {
-        return studentRepository.findById(id).orElse(null);
+        return studentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student", "id", id));
     }
     public void addStudent(StudentDTO student) {
         Student newStudent = new Student();
@@ -27,16 +29,19 @@ public class StudentService {
         studentRepository.save(newStudent);
     }
     public void updateStudent(Long id, StudentDTO request) {
-        Student student= studentRepository.findById(id).orElse(null);
-        if (student != null) {
-            student.setName(request.getName());
-            student.setSex(request.getSex());
-            student.setEmail(request.getEmail());
-            student.setScore(request.getScore());
-            studentRepository.save(student);
-        }
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student", "id", id));
+        
+        student.setName(request.getName());
+        student.setSex(request.getSex());
+        student.setEmail(request.getEmail());
+        student.setScore(request.getScore());
+        studentRepository.save(student);
     }
     public void deleteStudent(Long id) {
+        if (!studentRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Student", "id", id);
+        }
         studentRepository.deleteById(id);
     }
 }
